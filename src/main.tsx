@@ -55,6 +55,12 @@ function App() {
   const [dragging, drag] = useState(false)
   const selected = items.filter((p) => p.enabled)
   const g = arrange(selected.map(aspect), l)
+  const orientation = !g
+    ? t('边距过大', 'Reduce margins')
+    : g.width > g.height
+      ? t('横向', 'Landscape')
+      : t('纵向', 'Portrait')
+  const nup = l.order === 'booklet' ? 2 : l.nup
   const sideCount = sides(selected.length, l).length
   const pos = Math.max(
       0,
@@ -379,17 +385,14 @@ function App() {
           {sample && item ? t('示例课件', 'Demo lecture') : t('离线工作台', 'Local workspace')}
         </span>
         <span>
-          {l.paper} ·{' '}
-          {g
-            ? g.width > g.height
-              ? t('横向', 'Landscape')
-              : t('纵向', 'Portrait')
-            : t('边距过大', 'Reduce margins')}
-          　 /　{l.order === 'booklet' ? 2 : l.nup} {t('合一', 'up')}　 /　{sideCount}{' '}
-          {t('个印面', 'sides')}　 /　
-          {native && nativeEligible(f) && selected.every((p) => p.doc)
-            ? t('矢量', 'Vector')
-            : dpi + ' DPI'}
+          {[
+            `${l.paper} · ${orientation}`,
+            t(`${nup} 合 1`, `${nup}-up`),
+            `${sideCount} ${t('个印面', sideCount === 1 ? 'side' : 'sides')}`,
+            native && nativeEligible(f) && selected.every((p) => p.doc)
+              ? t('矢量', 'Vector')
+              : `${dpi} DPI`,
+          ].join(' / ')}
         </span>
       </footer>
       {dragging && (

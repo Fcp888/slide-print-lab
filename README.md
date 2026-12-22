@@ -1,5 +1,9 @@
 # Slide Print Lab  ·  课件打印工作台
 
+[![CI](https://github.com/Fcp888/slide-print-lab/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/Fcp888/slide-print-lab/actions/workflows/deploy-pages.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb)](https://fcp888.github.io/slide-print-lab/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Turn a dark lecture deck or a stack of scans into a printable handout in your browser.** Compare the pixels, check both sides of the sheet, then save a PDF. No uploads, account, API key or remote conversion service.
 
 **把深色课件和扫描讲义整理成可直接打印的 PDF。** 拖动滑块对照原稿，检查拼版和装订边，再导出。文件只在浏览器中处理，无需账号。
