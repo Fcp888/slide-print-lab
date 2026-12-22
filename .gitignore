@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.npm-cache/
+.verification/
+public/pdfjs/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.env*
