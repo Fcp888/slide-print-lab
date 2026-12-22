@@ -4,7 +4,7 @@
 
 **把深色课件和扫描讲义整理成可直接打印的 PDF。** 拖动滑块对照原稿，检查拼版和装订边，再导出。文件只在浏览器中处理，无需账号。
 
-[English](#english) · [中文](#中文) · [Local development / 本地开发](#development)
+[在线体验 / Live Demo](https://fcp888.github.io/slide-print-lab/) · [English](#english) · [中文](#中文) · [Local development / 本地开发](#development)
 
 ![Slide Print Lab interactive comparison studio](docs/studio.png)
 
