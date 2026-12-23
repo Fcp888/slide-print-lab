@@ -50,7 +50,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
   {
     id: 'notes',
     label: (t) => t('复习笔记留白', 'Study notes'),
-    hint: (t) => t('2 合 1 · 宽边线框 · 可批注', '2-up · Wide margin · Frame'),
+    hint: (t) => t('2 合 1 · 留白线框', '2-up · Wide margin · Frame'),
     filters: { ...defaults, mode: 'bleach' },
     layout: {
       ...defaultLayout,
@@ -71,7 +71,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
   {
     id: 'crisp',
     label: (t) => t('大字清晰打印', 'Clear large print'),
-    hint: (t) => t('单页灰度 · 高对比 · 240 DPI', '1-up · Grayscale · 240 DPI'),
+    hint: (t) => t('单页灰度 · 240 DPI', '1-up · Grayscale · 240 DPI'),
     filters: { ...defaults, mode: 'gray' },
     layout: {
       ...defaultLayout,
