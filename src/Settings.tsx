@@ -348,7 +348,7 @@ export function Settings({
                     step="0.5"
                     value={l[k]}
                     onChange={(e) =>
-                      layout({ ...l, [k]: Math.min(100, Math.max(0, +e.target.value)) })
+                      layout({ ...l, [k]: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })
                     }
                   />{' '}
                   mm

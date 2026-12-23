@@ -65,7 +65,10 @@ async function preview(p: Item, f: Filters, compare: boolean) {
   const canvas = await render(p, compare ? 1500 : 780)
   try {
     const result = processImage(canvas, resolveFilters(f, p.preset), compare)
-    return { ...result, id: p.id, src: canvas.toDataURL('image/png') }
+    const src = compare
+      ? canvas.toDataURL('image/png')
+      : canvas.toDataURL('image/jpeg', 0.88)
+    return { ...result, id: p.id, src }
   } finally {
     dispose(canvas)
   }

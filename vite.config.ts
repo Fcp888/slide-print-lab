@@ -8,6 +8,23 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'production-csp',
+      apply: 'build',
+      transformIndexHtml() {
+        return [
+          {
+            tag: 'meta',
+            attrs: {
+              'http-equiv': 'Content-Security-Policy',
+              content:
+                "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+            },
+            injectTo: 'head-prepend',
+          },
+        ]
+      },
+    },
+    {
       name: 'local-pdf-resources',
       configResolved() {
         for (const key of ['cmaps', 'standard_fonts', 'wasm', 'iccs', 'LICENSE']) {
