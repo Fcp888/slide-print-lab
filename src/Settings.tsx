@@ -12,10 +12,21 @@ import {
   Sun,
   SwatchBook,
 } from 'lucide-react'
-import { defaults, nativeEligible, type Filters } from './lib/imageFilters'
+import { defaults, type Filters, type Mode } from './lib/imageFilters'
 import { defaultLayout, papers, type Layout, type Nup } from './lib/imposition'
+import type { Item } from './lib/source'
 import type { Translate } from './Preview'
 import type { CSSProperties } from 'react'
+
+export function presetName(mode: Mode, t: Translate) {
+  return {
+    original: t('保留原稿', 'Original'),
+    bleach: t('智能省墨', 'Smart bleach'),
+    gray: t('高对比灰度', 'High contrast'),
+    scan: t('扫描去阴影', 'Remove shadows'),
+    threshold: t('黑白二值化', 'Black & white'),
+  }[mode]
+}
 
 function Slider({
   label,
@@ -80,7 +91,11 @@ type Props = {
   setDpi: (n: number) => void
   native: boolean
   setNative: (v: boolean) => void
-  hasPdf: boolean
+  canNative: boolean
+  items: Item[]
+  position: number
+  setPreset: (preset?: Mode) => void
+  resetOverrides: () => void
 }
 export function Settings({
   t,
@@ -94,34 +109,19 @@ export function Settings({
   setDpi,
   native,
   setNative,
-  hasPdf,
+  canNative,
+  items,
+  position,
+  setPreset,
+  resetOverrides,
 }: Props) {
+  const page = items[position]
   const modes = [
-    ['original', FileImage, t('保留原稿', 'Original'), t('保留原始色彩', 'Keep source colors')],
-    [
-      'bleach',
-      Sun,
-      t('智能省墨', 'Smart bleach'),
-      t('深底转白，保留彩色重点', 'Lighten dark backgrounds'),
-    ],
-    [
-      'gray',
-      SwatchBook,
-      t('高对比灰度', 'High contrast'),
-      t('增强文字与图表对比', 'Grayscale for text and charts'),
-    ],
-    [
-      'scan',
-      ScanLine,
-      t('扫描去阴影', 'Remove shadows'),
-      t('均衡纸张亮度', 'Even out scanned paper'),
-    ],
-    [
-      'threshold',
-      Contrast,
-      t('黑白二值化', 'Black & white'),
-      t('纯黑文字，纯白背景', 'Hard threshold for line art'),
-    ],
+    ['original', FileImage, t('保留原始色彩', 'Keep source colors')],
+    ['bleach', Sun, t('深底转白，保留彩色重点', 'Lighten dark backgrounds')],
+    ['gray', SwatchBook, t('增强文字与图表对比', 'Grayscale for text and charts')],
+    ['scan', ScanLine, t('均衡纸张亮度', 'Even out scanned paper')],
+    ['threshold', Contrast, t('纯黑文字，纯白背景', 'Hard threshold for line art')],
   ] as const
   function slider(
     k: 'brightness' | 'contrast' | 'clip' | 'shadow' | 'sensitivity' | 'padding',
@@ -142,7 +142,6 @@ export function Settings({
     )
   }
   const book = l.order === 'booklet'
-  const canNative = hasPdf && nativeEligible(f)
   return (
     <aside className="settings">
       <div className="tabs">
@@ -160,14 +159,14 @@ export function Settings({
           <>
             <section>
               <h3>
-                {t('处理模式', 'Preset')}
+                {t('全局预设', 'Global preset')}
                 <button className="text" onClick={() => filters(defaults)}>
                   <RotateCcw />
                   {t('重置', 'Reset')}
                 </button>
               </h3>
               <div className="modes">
-                {modes.map(([mode, Icon, name, sub]) => (
+                {modes.map(([mode, Icon, sub]) => (
                   <button
                     key={mode}
                     aria-pressed={f.mode === mode}
@@ -178,13 +177,41 @@ export function Settings({
                       <Icon />
                     </span>
                     <div>
-                      {name}
+                      {presetName(mode, t)}
                       <small>{sub}</small>
                     </div>
                     {mode === f.mode ? <Check className="tick" /> : <b />}
                   </button>
                 ))}
               </div>
+              {page && (
+                <>
+                  <h3 className="pagePreset">
+                    <label htmlFor="page-preset">
+                      {t(`第 ${position + 1} 页预设`, `Page ${position + 1} preset`)}
+                    </label>
+                    {items.some((p) => p.preset) && (
+                      <button className="text" onClick={resetOverrides}>
+                        {t('重置所有单页预设', 'Reset overrides')}
+                      </button>
+                    )}
+                  </h3>
+                  <select
+                    id="page-preset"
+                    value={page.preset ?? ''}
+                    onChange={(e) => setPreset((e.target.value || undefined) as Mode | undefined)}
+                  >
+                    <option value="">
+                      {t('跟随全局', 'Use global')} · {presetName(f.mode, t)}
+                    </option>
+                    {modes.map(([mode]) => (
+                      <option key={mode} value={mode}>
+                        {presetName(mode, t)}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
             </section>
             <section>
               <h3>
@@ -194,7 +221,8 @@ export function Settings({
               {slider('brightness', t('亮度', 'Brightness'), -80, 80)}
               {slider('contrast', t('对比度', 'Contrast'), -80, 80)}
               {slider('clip', t('纸白阈值', 'White clip'), 150, 255)}
-              {f.mode === 'scan' && slider('shadow', t('去阴影', 'Strength'), 0, 100, '%')}
+              {(f.mode === 'scan' || items.some((p) => p.preset === 'scan')) &&
+                slider('shadow', t('去阴影', 'Shadow strength'), 0, 100, '%')}
             </section>
             <section>
               <h3>
@@ -360,8 +388,8 @@ export function Settings({
               />
               <p>
                 {t(
-                  '仅限未裁边、未调色的原稿 PDF。图片始终栅格化。',
-                  'Requires Original with no adjustments or crop. Photos stay raster.',
+                  '仅对使用「保留原稿」且未裁边、未调色的 PDF 页面生效。其余页面按所选 DPI 输出。',
+                  'Applies to Original PDF pages without adjustments or crop. Other pages use the selected DPI.',
                 )}
               </p>
             </section>

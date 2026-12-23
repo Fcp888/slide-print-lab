@@ -7,6 +7,7 @@ import {
   detectContentBounds,
   isDark,
   nativeEligible,
+  resolveFilters,
   type Pixels,
 } from '../src/lib/imageFilters'
 
@@ -18,6 +19,16 @@ function sample(fn: (x: number, y: number) => number | number[], width = 120, he
   }
   return { data, width, height }
 }
+it('inherits global changes unless a preset is pinned, including the current global mode', () => {
+  const global = { ...defaults, crop: true, brightness: 12, shadow: 62 }
+  const changed = { ...global, mode: 'gray' as const }
+  expect(resolveFilters(changed)).toEqual(changed)
+  expect(resolveFilters(changed, global.mode)).toEqual(global)
+  expect(resolveFilters(changed, 'scan')).toEqual({ ...global, mode: 'scan' })
+  expect(nativeEligible(resolveFilters(changed, 'original'))).toBe(false)
+  expect(changed.mode).toBe('gray')
+})
+
 describe('luminance and bleach', () => {
   it('detects by percentile and leaves light pages intact', () => {
     const p = sample((x) => (x < 60 ? 0 : 230))

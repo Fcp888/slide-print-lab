@@ -1,3 +1,9 @@
+import type { Item } from './source'
+
+export function resetOverrides(items: Item[]) {
+  return items.map((item) => (item.preset ? { ...item, preset: undefined } : item))
+}
+
 /** One-based positions in the current queue. Reject the entire edit on error. */
 export function parseRange(value: string, count: number) {
   const selected = new Set<number>()

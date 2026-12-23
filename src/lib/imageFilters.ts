@@ -19,6 +19,9 @@ export const defaults: Filters = {
   sensitivity: 75,
   padding: 2,
 }
+export function resolveFilters(global: Filters, preset?: Mode): Filters {
+  return preset === undefined ? global : { ...global, mode: preset }
+}
 export type Pixels = Pick<ImageData, 'width' | 'height' | 'data'>
 export type Bounds = { x: number; y: number; width: number; height: number }
 const luma = (d: Uint8ClampedArray, i: number) => (54 * d[i] + 183 * d[i + 1] + 19 * d[i + 2]) / 256

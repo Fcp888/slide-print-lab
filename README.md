@@ -16,8 +16,9 @@
 | --- | --- |
 | ![Four original slides on A4](docs/native.png) | ![Same sheet with dark backgrounds whitened and scan shadows reduced](docs/filtered.png) |
 
-These are rendered A4 exports from the test deck. The comparison fixture uses Smart bleach for slides and Remove shadows for the worksheet. The UI applies one preset per export.  
-上图来自示例 PDF 的实际渲染。测试样张对课件使用智能省墨，对练习页使用扫描去阴影。界面中每次导出统一使用一个预设。
+To reproduce the filtered A4 sheet in v1.1.0, leave **Smart bleach** as the global preset, click page 3 in the demo and choose **Remove shadows** for that worksheet. Export once to print both presets on the same sheet.
+
+在 v1.1.0 中复现右图时，保留全局预设「智能省墨」，点击示例第 3 页，将该页预设改为「扫描去阴影」。一次导出即可在同一张 A4 纸上分别处理课件和练习页。
 
 ## English
 
@@ -33,6 +34,10 @@ Start with **Try Demo Lecture Deck**. The app builds 12 pages in memory. Compare
 | Print | Export at 120, 180 or 240 DPI. Print at **Actual size / 100%** with one PDF page per side. Disable additional printer scaling and N-up. |
 
 ### Choosing a preset
+
+In **Filters**, choose a **Global preset**, then click a thumbnail to set that page’s preset. **Use global** follows future changes. Choosing a specific preset pins it to the page, even if it matches the current global preset. A dot beside the page number marks each override. Reordering or unchecking a page keeps its override. Choose **Use global** to clear one, or **Reset overrides** to clear all, including unchecked pages.
+
+Compare, ink estimates, sheet previews and PDF export use each page’s preset. Fine tuning and crop settings are shared. With **Keep PDF vectors** enabled, eligible **Original** PDF pages retain text and paths alongside rasterized slides and scans in the same export.
 
 | Preset | Good starting point |
 | --- | --- |
@@ -62,6 +67,12 @@ Start with **Try Demo Lecture Deck**. The app builds 12 pages in memory. Compare
 | 拼版 | 选择 A4、A3、ISO B5 或 Letter，每面可放 1、2、4、6、9 页。自动方向按旋转后、裁切前的页面比例计算总可用面积。 |
 | 检查 | 在拼版预览中检查毫米边距、装订留白、页间距、虚线、边框和页码。页码按所选内容的阅读顺序编号。 |
 | 打印 | 选择草稿 120、打印 180 或精细 240 DPI。打印机选择「实际大小 / 100%」，每面一页，关闭二次缩放和多合一。 |
+
+### 选择预设
+
+在「图像处理」中选择「全局预设」，再点击缩略图设置单页预设。默认「跟随全局」。单独指定预设后，页码旁会出现圆点。即使所选预设与当前全局预设相同，之后更改全局预设、排序或取消勾选也不会改变该页的选择。选「跟随全局」可恢复当前页，点击「重置所有单页预设」可恢复全部页面，包括未勾选的页面。
+
+对比预览、省墨估算、拼版预览和 PDF 导出均使用各页的预设。精细调整和自动裁边设置由所有页面共用。开启「保留 PDF 矢量」后，符合下表条件的「保留原稿」PDF 页面可保留文字和路径，与栅格化的课件和扫描页一起导出。
 
 | 预设 | 适用场景 |
 | --- | --- |

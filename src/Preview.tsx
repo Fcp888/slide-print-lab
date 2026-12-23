@@ -17,7 +17,7 @@ import {
   ScanLine,
 } from 'lucide-react'
 import { dispose, render, processImage, aspect, type Item } from './lib/source'
-import { savings, type Filters } from './lib/imageFilters'
+import { resolveFilters, savings, type Filters } from './lib/imageFilters'
 import { fit, arrange, sides, type Layout } from './lib/imposition'
 
 export type Translate = (cn: string, en: string) => string
@@ -64,7 +64,7 @@ type View = ReturnType<typeof processImage> & { src: string; id: number }
 async function preview(p: Item, f: Filters, compare: boolean) {
   const canvas = await render(p, compare ? 1500 : 780)
   try {
-    const result = processImage(canvas, f, compare)
+    const result = processImage(canvas, resolveFilters(f, p.preset), compare)
     return { ...result, id: p.id, src: canvas.toDataURL('image/png') }
   } finally {
     dispose(canvas)
@@ -111,7 +111,7 @@ export function Preview({
   const index = Math.min(sideIndex, Math.max(0, pages.length - 1)),
     side = pages[index]
   const current = side?.slots.flatMap((i) => (i === null ? [] : [selected[i]])) ?? []
-  const key = sheet ? current.map((i) => i.id + '-' + i.turn).join(',') : item.id + '-' + item.turn
+  const key = (sheet ? current : [item]).map((p) => [p.id, p.turn, p.preset].join('-')).join(',')
   useEffect(() => {
     let live = true
     const timer = setTimeout(async () => {
@@ -138,7 +138,7 @@ export function Preview({
     }
   }, [key, sheet, filters])
   const compare = view?.id === item.id ? view : undefined
-  const saving = view ? savings(view.before, view.after) : null
+  const saving = compare ? savings(compare.before, compare.after) : null
   const i = sheet ? index : position,
     total = sheet ? pages.length : count
   const button = (label: string, fn: () => void, icon: React.ReactNode, disabled = false) => (

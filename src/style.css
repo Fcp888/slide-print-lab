@@ -296,6 +296,15 @@ form button {
   display: block;
   margin-top: 6px;
 }
+.presetDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
 .current .thumb {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -632,6 +641,10 @@ section {
 }
 section:last-child {
   border: none;
+}
+.pagePreset {
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
 }
 .modes {
   display: grid;

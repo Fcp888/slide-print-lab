@@ -13,14 +13,14 @@ import {
   Trash2,
 } from 'lucide-react'
 import { demo } from './demo'
-import { defaults, nativeEligible } from './lib/imageFilters'
+import { defaults, nativeEligible, resolveFilters } from './lib/imageFilters'
 import { arrange, defaultLayout, sides } from './lib/imposition'
 import { exportPdf } from './lib/pdfExporter'
 import { rasterize } from './lib/raster'
 import { aspect, read, release, type Item } from './lib/source'
-import { move, parseRange } from './lib/pageSelection'
+import { move, parseRange, resetOverrides } from './lib/pageSelection'
 import { Preview, Thumb } from './Preview'
-import { Settings } from './Settings'
+import { presetName, Settings } from './Settings'
 import './style.css'
 
 function App() {
@@ -54,6 +54,16 @@ function App() {
     list = useRef<HTMLDivElement>(null)
   const [dragging, drag] = useState(false)
   const selected = items.filter((p) => p.enabled)
+  const eligible = selected.filter(
+    (p) => p.doc && nativeEligible(resolveFilters(f, p.preset)),
+  ).length
+  const vectorCount = native ? eligible : 0
+  const quality = [
+    vectorCount > 0 && t('矢量', 'Vector'),
+    (!vectorCount || vectorCount < selected.length) && `${dpi} DPI`,
+  ]
+    .filter(Boolean)
+    .join(' + ')
   const g = arrange(selected.map(aspect), l)
   const orientation = !g
     ? t('边距过大', 'Reduce margins')
@@ -161,8 +171,8 @@ function App() {
       const bytes = await exportPdf(
         selected,
         l,
-        native && nativeEligible(f),
-        rasterize(f, dpi, controller.signal),
+        { native, filters: f },
+        rasterize(dpi, controller.signal),
         controller.signal,
         report,
       )
@@ -325,7 +335,19 @@ function App() {
                       }}
                     >
                       <Thumb item={p} />
-                      <span>{String(i + 1).padStart(2, '0')}</span>
+                      <span>
+                        {String(i + 1).padStart(2, '0')}
+                        {p.preset && (
+                          <i
+                            className="presetDot"
+                            role="img"
+                            aria-label={
+                              t('单页预设 · ', 'Preset override · ') + presetName(p.preset, t)
+                            }
+                            title={presetName(p.preset, t)}
+                          />
+                        )}
+                      </span>
                     </button>
                     <button
                       className="check"
@@ -372,7 +394,11 @@ function App() {
         )}
         <Settings
           {...{ t, print, f, filters, l, layout, dpi, setDpi, native, setNative }}
-          hasPdf={selected.some((p) => p.doc)}
+          items={items}
+          position={pos}
+          setPreset={(preset) => edit(pos, { preset })}
+          resetOverrides={() => setItems(resetOverrides(items))}
+          canNative={eligible > 0}
           tab={(v) => {
             tab(v)
             setSheet(v)
@@ -389,9 +415,7 @@ function App() {
             `${l.paper} · ${orientation}`,
             t(`${nup} 合 1`, `${nup}-up`),
             `${sideCount} ${t('个印面', sideCount === 1 ? 'side' : 'sides')}`,
-            native && nativeEligible(f) && selected.every((p) => p.doc)
-              ? t('矢量', 'Vector')
-              : `${dpi} DPI`,
+            quality,
           ].join(' / ')}
         </span>
       </footer>

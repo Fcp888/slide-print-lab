@@ -1,8 +1,12 @@
 import { expect, it, vi } from 'vitest'
+import { createCanvas } from '@napi-rs/canvas'
 import { PDFDocument, degrees } from 'pdf-lib'
 import { exportPdf } from '../src/lib/pdfExporter'
+import { defaults } from '../src/lib/imageFilters'
 import { defaultLayout, pt } from '../src/lib/imposition'
 import type { Item } from '../src/lib/source'
+
+const original = { native: true, filters: { ...defaults, mode: 'original' as const } }
 
 async function fixture() {
   const doc = await PDFDocument.create()
@@ -21,7 +25,7 @@ it('embeds a rotated cropped page and a blank without rasterization', async () =
   const bytes = await exportPdf(
     [p, { ...p, index: 1 }],
     { ...defaultLayout, nup: 1, guides: true, frame: true },
-    true,
+    original,
     raster,
     new AbortController().signal,
     progress,
@@ -34,17 +38,31 @@ it('embeds a rotated cropped page and a blank without rasterization', async () =
   expect(raster).not.toHaveBeenCalled()
   expect(progress.mock.calls).toEqual([[1], [2]])
 })
+it.each([
+  { native: false, filters: defaults },
+  { native: true, filters: { ...defaults, crop: true } },
+  { native: true, filters: { ...defaults, contrast: 12 } },
+])('rasterizes an Original override when vector output is unavailable (%#)', async (options) => {
+  const item: Item = { ...(await fixture()), preset: 'original' }
+  const jpg = new Uint8Array(createCanvas(8, 8).toBuffer('image/jpeg')).buffer
+  const raster = vi.fn(async () => ({ jpg, aspect: 1 }))
+  await exportPdf([item], defaultLayout, options, raster, new AbortController().signal, vi.fn())
+  expect(raster).toHaveBeenCalledWith(item, expect.anything(), {
+    ...options.filters,
+    mode: 'original',
+  })
+})
 it('stops before rendering the next item', async () => {
   const p = await fixture(),
     controller = new AbortController(),
     raster = vi.fn()
   await expect(
-    exportPdf([p, p], defaultLayout, true, raster, controller.signal, () => controller.abort()),
+    exportPdf([p, p], defaultLayout, original, raster, controller.signal, () => controller.abort()),
   ).rejects.toMatchObject({ name: 'AbortError' })
 })
 it('rejects an empty selection', async () => {
   await expect(
-    exportPdf([], defaultLayout, false, vi.fn(), new AbortController().signal, vi.fn()),
+    exportPdf([], defaultLayout, original, vi.fn(), new AbortController().signal, vi.fn()),
   ).rejects.toThrow('layout')
 })
 it('lays out 100 native inputs in 12 nine-up sides', async () => {
@@ -52,7 +70,7 @@ it('lays out 100 native inputs in 12 nine-up sides', async () => {
   const bytes = await exportPdf(
     Array(100).fill(p),
     { ...defaultLayout, nup: 9 },
-    true,
+    original,
     vi.fn(),
     new AbortController().signal,
     vi.fn(),

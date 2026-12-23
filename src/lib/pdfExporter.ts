@@ -1,12 +1,17 @@
 import { PDFDocument, degrees, grayscale, StandardFonts } from 'pdf-lib'
+import { nativeEligible, resolveFilters, type Filters } from './imageFilters'
 import { arrange, fit, pt, sides, type Layout, type Rect } from './imposition'
 import type { Item } from './source'
 
-export type Raster = (item: Item, cell: Rect) => Promise<{ jpg: ArrayBuffer; aspect: number }>
+export type Raster = (
+  item: Item,
+  cell: Rect,
+  filters: Filters,
+) => Promise<{ jpg: ArrayBuffer; aspect: number }>
 export async function exportPdf(
   items: Item[],
   layout: Layout,
-  native: boolean,
+  { native, filters }: { native: boolean; filters: Filters },
   raster: Raster,
   signal: AbortSignal,
   progress: (done: number) => void,
@@ -26,6 +31,7 @@ export async function exportPdf(
       if (index === null) continue
       signal.throwIfAborted()
       const item = items[index],
+        resolved = resolveFilters(filters, item.preset),
         cell = cells[slot]
       const coords = (r: Rect) => ({
         x: pt(r.x),
@@ -33,7 +39,7 @@ export async function exportPdf(
         width: pt(r.width),
         height: pt(r.height),
       })
-      if (native && item.doc) {
+      if (native && item.doc && nativeEligible(resolved)) {
         let source = sources.get(item.file)
         if (!source) {
           source = await PDFDocument.load(await item.file.arrayBuffer())
@@ -61,7 +67,7 @@ export async function exportPdf(
           })
         }
       } else {
-        const image = await raster(item, cell)
+        const image = await raster(item, cell, resolved)
         signal.throwIfAborted()
         sheet.drawImage(await out.embedJpg(image.jpg), coords(fit(cell, image.aspect)))
       }

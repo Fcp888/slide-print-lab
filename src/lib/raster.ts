@@ -1,10 +1,9 @@
 import { render, processImage, dispose, aspect } from './source'
-import type { Filters } from './imageFilters'
 import { fit } from './imposition'
 import type { Raster } from './pdfExporter'
 
-export function rasterize(f: Filters, dpi: number, signal: AbortSignal): Raster {
-  return async (item, cell) => {
+export function rasterize(dpi: number, signal: AbortSignal): Raster {
+  return async (item, cell, f) => {
     let ratio = aspect(item),
       scale = 1
     if (f.crop) {

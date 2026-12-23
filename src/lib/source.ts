@@ -1,6 +1,6 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { applyFilters, coverage, detectContentBounds, type Filters } from './imageFilters'
+import { applyFilters, coverage, detectContentBounds, type Filters, type Mode } from './imageFilters'
 
 GlobalWorkerOptions.workerSrc = worker
 export type Item = {
@@ -11,6 +11,7 @@ export type Item = {
   aspect: number
   turn: number
   enabled: boolean
+  preset?: Mode
 }
 let uid = 0
 const resources = (name: string) =>
