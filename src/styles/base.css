@@ -1,0 +1,166 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:root {
+  font:
+    14px/1.5 Inter,
+    'Segoe UI',
+    'Microsoft YaHei UI',
+    'PingFang SC',
+    sans-serif;
+  color: #222c41;
+  --accent: #5146dc;
+  --accent-hover: #4033cf;
+  --accent-soft: #f5f5ff;
+  --accent-border: #7771ef;
+  --muted: #68758b;
+  --line: #e4e7ef;
+  --tint: #f1f1ff;
+  --green: #118267;
+  --green-soft: #eef9f5;
+  --danger: #b42318;
+  --surface-muted: #f3f5f9;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 6px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+button:hover:not(:disabled) {
+  color: var(--accent);
+  background: #f0f1fb;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #8d87f7;
+  outline-offset: 2px;
+}
+
+button svg,
+h3 > svg,
+.filename svg,
+.private svg,
+.saving svg,
+.divider svg,
+.compare small svg,
+.quickTitle svg,
+.emptyDrop > svg,
+.drop > svg,
+.toast svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  flex: none;
+}
+
+small,
+p {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  margin: 0 0 14px;
+  gap: 7px;
+  font-weight: 650;
+}
+
+h3 > svg {
+  color: #66758a;
+}
+
+h3 em {
+  font:
+    600 12px/20px 'Segoe UI',
+    sans-serif;
+  color: #657088;
+  border-radius: 6px;
+  background: #f1f3f7;
+  padding: 0 7px;
+}
+
+.stepBadge {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+
+.stepBadge.onPrimary {
+  background: #ffffff33;
+  color: white;
+}
+
+.text {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px;
+  margin-left: auto;
+}
+
+.text svg {
+  width: 14px;
+  height: 14px;
+}
+
+i.sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 6px;
+  flex: none;
+}
+
+form,
+select,
+.number input {
+  border: 1px solid #dce1eb;
+  border-radius: 7px;
+  background: white;
+}
+
+input::placeholder {
+  color: #939db0;
+}

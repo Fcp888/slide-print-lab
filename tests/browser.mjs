@@ -64,6 +64,8 @@ try {
   await p.waitForLoadState('networkidle')
   const shot = (name) => p.screenshot({ path: '.verification/' + name + '.png' })
   await p.waitForSelector('[data-offline=true]', { state: 'attached' })
+  const csp = await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
+  assert(csp?.includes("connect-src 'self'"))
   await p.context().setOffline(true)
   await p.reload()
   await p.waitForSelector('.compare img')
@@ -81,17 +83,43 @@ try {
     console.log(name, count, 'sides', data.length, 'bytes')
     return data
   }
-  await click('.lang')
   await p.setViewportSize({ width: 390, height: 844 })
+  const cnOverflow = await p.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  assert.equal(cnOverflow, 0, `CN mobile horizontal overflow: ${cnOverflow}px`)
+  await click('.lang')
+  const enOverflow = await p.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  assert.equal(enOverflow, 0, `EN mobile horizontal overflow: ${enOverflow}px`)
   await shot('mobile')
   await p.setViewportSize({ width: 1366, height: 768 })
+  await click('[data-preset="handout"]')
+  assert.equal(await p.locator('[data-preset="handout"]').getAttribute('aria-pressed'), 'true')
   await click('.tabs button:last-child')
   await p.waitForSelector('svg.paper image')
+  await p.waitForSelector('.duplexHint')
+  assert.equal(await p.locator('.toastAction').count(), 0, 'Stale View sheets toast should close on Layout tab')
+  const layoutOverflow = await p.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  assert.equal(layoutOverflow, 0, `Layout horizontal overflow: ${layoutOverflow}px`)
   await shot('layout')
   const processed = await download('filtered', 3)
   await click('.tabs button:first-child')
   await click('.original')
   await download('native', 3)
+  await p.locator('input[type=file]').setInputFiles([
+    { name: 'deck.pptx', mimeType: 'application/vnd.ms-powerpoint', buffer: Buffer.from('not-pdf') },
+  ])
+  await p.waitForSelector('.toast.error:has-text("PDF")')
+  await click('.toastClose')
+  await p.locator('input[type=file]').setInputFiles([
+    { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('corrupt') },
+  ])
+  await p.waitForSelector('.toast.error:has-text("corrupt")')
+  await click('.toastClose')
   const first = { name: '10.pdf', mimeType: 'application/pdf', buffer: processed }
   const photo = {
     name: '2.png',
@@ -109,7 +137,7 @@ try {
   await p.locator('select').first().selectOption('booklet')
   await download('mixed', 2)
   assert.deepEqual(errors, [])
-  console.log('Nested path, worker, external request and browser checks passed')
+  console.log('Nested path, CSP, overflow, preset, error, worker, external request and browser checks passed')
 } finally {
   await browser?.close()
   server.close()

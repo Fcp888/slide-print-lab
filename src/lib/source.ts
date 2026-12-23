@@ -40,6 +40,7 @@ export async function read(file: File): Promise<Item[]> {
     try {
       const doc = await task.promise,
         items: Item[] = []
+      if (doc.numPages === 0) throw Error('empty-pdf')
       for (let i = 1; i <= doc.numPages; i++) {
         const pg = await doc.getPage(i),
           v = pg.getViewport({ scale: 1 })
@@ -51,7 +52,8 @@ export async function read(file: File): Promise<Item[]> {
       throw e
     }
   }
-  if (!/\.(png|jpe?g|webp)$/i.test(file.name)) throw Error('format')
+  if (!/\.(png|jpe?g|webp)$/i.test(file.name) && !/^image\/(png|jpeg|webp)$/i.test(file.type))
+    throw Error('format')
   const img = await createImageBitmap(file)
   const item = entry(0, img.width / img.height)
   img.close()

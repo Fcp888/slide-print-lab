@@ -1,0 +1,115 @@
+.app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 68px minmax(0, 1fr) 32px;
+}
+
+header,
+footer,
+.brand,
+.private,
+.toast {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  padding: 0 24px;
+  z-index: 1;
+  background: white;
+}
+
+.brand {
+  font-size: 22px;
+  letter-spacing: -0.85px;
+  font-weight: 720;
+  margin-right: auto;
+  color: #182238;
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 37px;
+  margin-right: 11px;
+}
+
+.brand span {
+  color: var(--accent);
+  margin-left: 5px;
+}
+
+.private {
+  gap: 6px;
+  font-size: 12px;
+  color: var(--green);
+  background: var(--green-soft);
+  padding: 5px 10px;
+  border-radius: 16px;
+  white-space: nowrap;
+}
+
+.lang {
+  font-size: 13px;
+  color: #a3adbe;
+}
+
+.lang b {
+  font-weight: 500;
+}
+
+.lang .chosen {
+  color: #273448;
+  font-weight: 650;
+}
+
+.primary,
+.primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  box-shadow: 0 2px 4px #493cb924;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(224px, 17vw, 278px) minmax(0, 1fr) clamp(314px, 24vw, 376px);
+  min-height: 0;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: white;
+}
+
+footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 0 22px;
+  color: #68758c;
+  font-size: 12px;
+  gap: 12px;
+}
+
+footer span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+footer i {
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #19a882;
+  margin: 0 8px 0 0;
+  flex: none;
+}
