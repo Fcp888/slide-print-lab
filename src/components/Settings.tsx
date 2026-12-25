@@ -59,7 +59,14 @@ export function Settings({
         </div>
         <div className="quickGrid">
           {QUICK_PRESETS.map((preset) => {
-            const active = matchesQuickPreset(preset, f, l, dpi, native)
+            const active = matchesQuickPreset(
+              preset,
+              f,
+              l,
+              dpi,
+              native,
+              items.some((p) => p.preset),
+            )
             return (
               <button
                 key={preset.id}

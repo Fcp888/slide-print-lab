@@ -16,6 +16,16 @@ describe('quick print presets', () => {
       expect(p.label(en).length).toBeGreaterThan(2)
     }
     expect(matchesQuickPreset(QUICK_PRESETS[0], defaults, defaultLayout, 180, true)).toBe(false)
+    expect(
+      matchesQuickPreset(
+        QUICK_PRESETS[0],
+        QUICK_PRESETS[0].filters,
+        QUICK_PRESETS[0].layout,
+        QUICK_PRESETS[0].dpi,
+        QUICK_PRESETS[0].native,
+        true,
+      ),
+    ).toBe(false)
     expect(presetName('bleach', cn)).toBe('智能省墨')
     expect(presetName('original', en)).toBe('Original')
   })

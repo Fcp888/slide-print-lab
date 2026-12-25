@@ -129,8 +129,10 @@ export function matchesQuickPreset(
   layout: Layout,
   dpi: number,
   native: boolean,
+  hasOverrides = false,
 ) {
   return (
+    !hasOverrides &&
     dpi === preset.dpi &&
     native === preset.native &&
     shallowEqual(filters, preset.filters) &&

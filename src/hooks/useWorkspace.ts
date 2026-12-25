@@ -48,6 +48,9 @@ export function useWorkspace() {
 
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'zh-CN'
+    document.title = en
+      ? 'Slide Print Lab · Local slide printing studio'
+      : 'Slide Print Lab · 课件打印工作台'
   }, [en])
 
   useEffect(() => {
@@ -209,13 +212,19 @@ export function useWorkspace() {
     setLayout(preset.layout)
     setDpi(preset.dpi)
     setNative(preset.native)
+    const overrideCount = items.filter((p) => p.preset).length
     showNotice(
       {
         kind: 'info',
-        text: t(
-          `已套用「${preset.label(t)}」`,
-          `Applied "${preset.label(t)}"`,
-        ),
+        text: overrideCount
+          ? t(
+              `已套用「${preset.label(t)}」（仍保留 ${overrideCount} 页单页覆盖）`,
+              `Applied "${preset.label(t)}" (${overrideCount} ${overrideCount === 1 ? 'page override' : 'page overrides'} kept)`,
+            )
+          : t(
+              `已套用「${preset.label(t)}」`,
+              `Applied "${preset.label(t)}"`,
+            ),
         action: !sheet && items.length
           ? {
               label: t('查看拼版', 'View sheets'),

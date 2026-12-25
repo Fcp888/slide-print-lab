@@ -73,7 +73,11 @@ export function Preview({
 
   const geometry = arrange(selected.map(aspect), layout)
   const pages = sides(selected.length, layout)
-  const index = Math.min(sideIndex, Math.max(0, pages.length - 1))
+  const maxSide = Math.max(0, pages.length - 1)
+  const index = Math.min(sideIndex, maxSide)
+  useEffect(() => {
+    if (sideIndex > maxSide) setSide(maxSide)
+  }, [maxSide, sideIndex])
   const side = pages[index]
   const current = side?.slots.flatMap((i) => (i === null ? [] : [selected[i]])) ?? []
   const key = (sheet ? current : [item]).map((p) => [p.id, p.turn, p.preset].join('-')).join(',')
@@ -180,7 +184,9 @@ export function Preview({
           <>
             <i className="sep" />
             <span className="sheetMeta">
-              {layout.paper} · {geometry?.width} × {geometry?.height} mm
+              {geometry
+                ? `${layout.paper} · ${geometry.width} × ${geometry.height} mm`
+                : layout.paper}
             </span>
           </>
         ) : (
@@ -230,9 +236,11 @@ export function Preview({
           <span>
             {selected.length} {t('页', 'pages')} → {pages.length} {t('个印面', 'sides')}
           </span>
-          <span>
-            {geometry?.cols} × {geometry?.rows}
-          </span>
+          {geometry && (
+            <span>
+              {geometry.cols} × {geometry.rows}
+            </span>
+          )}
           <span className="flipChip">{flipHint}</span>
           <span>{t('打印时选 100% 实际大小', 'Print at 100% actual size')}</span>
         </div>

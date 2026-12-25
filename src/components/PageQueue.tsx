@@ -118,7 +118,13 @@ export function PageQueue({
           {t('导入选页', 'Import & select')}
           <em>{items.length}</em>
           {items.length > 0 && (
-            <button className="clear" title={t('清空列表', 'Clear queue')} onClick={onClear}>
+            <button
+              type="button"
+              className="clear"
+              title={t('清空列表', 'Clear queue')}
+              aria-label={t('清空列表', 'Clear queue')}
+              onClick={onClear}
+            >
               <Trash2 />
             </button>
           )}
@@ -164,7 +170,11 @@ export function PageQueue({
               value={range}
               onChange={(e) => setRange(e.target.value)}
             />
-            <button title={t('应用范围', 'Apply range')}>
+            <button
+              type="submit"
+              title={t('应用范围', 'Apply range')}
+              aria-label={t('应用范围', 'Apply range')}
+            >
               <ArrowRight />
             </button>
           </form>
